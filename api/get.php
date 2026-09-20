@@ -41,8 +41,8 @@ if (isset($_GET['sensor'])) {
 if (!$requestedSensor || !array_key_exists($requestedSensor, $sensorMeta)) {
     http_response_code(400); // 400 Bad Request
     echo json_encode([
-        "error" => "Ungültiger oder fehlender Sensor. Verschrieben? https://sensorbox.fiessling.ch/api/get.php?boxid=[boxid]&sensor=[sensor] -> Beispiel: https://apibox.dorfkneipe.ch/api/get.php?boxid=1&sensor=co2", 
-        "erlaubte_parameter" => array_keys($sensorMeta) 
+        "error" => "Ungültiger oder fehlender Sensor. Verschrieben? https://sensorbox.fiessling.ch/api/get.php?boxid=[boxid]&sensor=[sensor] -> Beispiel: https://sensorbox.fiessling.ch/api/get.php?boxid=1&sensor=co2", 
+        "erlaubte_parameter für [sensor]:" => array_keys($sensorMeta) 
     ]);
     exit;
 }
