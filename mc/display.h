@@ -70,7 +70,7 @@ void renderPage1() {
   display.setCursor(0, 0);
 
   display.printf("Sensorbox %d\n\n", boxid);
-  display.println("kurzlink.ch/z36x");
+  display.println("sensorbox.fiessling.ch/api/get.php/");
   display.printf("?boxid=%d&sensor=[s]\n\n", boxid);
   display.println("Ersetze \"[s]\"");
 

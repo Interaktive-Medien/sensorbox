@@ -3,7 +3,7 @@
 Preferences preferences;
 
 // Trage hier deine Startwerte für die Sensorbox ein:
-int boxid = 8;
+int boxid = 9;
 int intervall_s = 20;        // Messintervall in Sekunden (z.B. 15)
 float temp_offset = -10.0;     // Temperatur-Offset in °C (z.B. 5.0)
 

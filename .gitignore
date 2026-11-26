@@ -24,3 +24,5 @@ TestResults.xml
 *mc/build
 /code/mc/build
 config.php
+code/mc/build/*
+*.gdoc

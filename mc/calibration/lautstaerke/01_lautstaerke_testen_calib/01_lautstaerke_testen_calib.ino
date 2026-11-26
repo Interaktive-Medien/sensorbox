@@ -28,7 +28,7 @@ float smoothedSPL = 0;
 const float filterFactor = 0.1;
 
 // Konstante direkt im Code
-const float mic_db_offset = 120.0; 
+const float mic_db_offset = 100.0; 
 
 void setup() {
   Serial.begin(115200);

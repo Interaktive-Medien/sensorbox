@@ -7,7 +7,7 @@
 Preferences preferences;
 
 // Trage hier deinen individuell ermittelten Kalibrierwert ein:
-float cal_mic_db_offset = 110.0; 
+float cal_mic_db_offset = 100.0; 
 
 void setup() {
   Serial.begin(115200);
