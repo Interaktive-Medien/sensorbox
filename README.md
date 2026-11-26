@@ -36,26 +36,17 @@ Die Sensorbox misst folgende Umgebungs- und Bewegungsdaten:
 
 ## Inhaltsverzeichnis
 
-**Teil 1 – Anwendung (für Nutzer:innen der Sensorbox)**
-1. [Bedienung & WLAN-Einrichtung](#bedienung--wlan-einrichtung)
-2. [Sensorwerte per API abfragen](#sensorwerte-per-api-abfragen)
-3. [Code-Beispiele (JavaScript & PHP)](#code-beispiele-javascript--php)
-4. [Beispiel-Dateien & Sensor-Simulator](#beispiel-dateien--sensor-simulator)
-5. [Funktionsweise im Überblick](#funktionsweise-im-überblick)
+> [!TIP]
+> **Du möchtest die Sensorbox einfach nur nutzen und Daten abfragen?**  
+> Dann reicht dir **Teil 1** – der technische Entwickler-Teil weiter unten ist standardmässig eingeklappt und für die reine Nutzung nicht nötig.
 
-**Teil 2 – Nachbau & Technische Dokumentation**
-6. [Setup & Infrastruktur](#setup-nur-zum-nachbauen-der-sensorbox)
-7. [Komponentenplan, Schaltplan & Pinbelegung](#komponentenplan-schaltplan--pinbelegung)
-8. [Microcontroller-Software (`mc/`)](#microcontroller-software-mc)
-9. [Captive Portal & LittleFS](#captive-portal--umgang-mit-littlefs-website-hochladen)
-10. [Kalibration & Grundeinstellungen (Preferences)](#kalibration--grundeinstellungen-preferences)
-11. [Erstinbetriebnahme](#schritt-für-schritt-erstinbetriebnahme)
-12. [Datenkommunikation – Vom Sensor zur API](#datenkommunikation--vom-sensor-zur-api)
-13. [Projektstruktur](#projektstruktur)
-14. [PCB & Gehäuse](#pcb)
-15. [Known Bugs & Hinweise](#known-bugs--hinweise)
+| Teil 1 – Für Anwender:innen *(Nutzung & API)* | Teil 2 – Für Entwickler:innen *(Nachbau & Technik)* |
+|---|---|
+| 1. [Bedienung & WLAN-Einrichtung](#bedienung--wlan-einrichtung)<br>2. [Sensorwerte per API abfragen](#sensorwerte-per-api-abfragen)<br>3. [Code-Beispiele (JavaScript & PHP)](#code-beispiele-javascript)<br>4. [Beispiel-Dateien & Sensor-Simulator](#beispiel-dateien--sensor-simulator)<br>5. [Funktionsweise im Überblick](#funktionsweise-im-überblick) | 👉 [**Zum Entwickler-Teil springen**](#-teil-2-für-entwicklerinnen-nachbau--technik)<br>*(Hardware, Pinbelegung, Arduino-Code, LittleFS, Kalibration, Systemarchitektur, PCB & 3D-Gehäuse)* |
 
 ---
+
+# Teil 1: Für Anwender:innen (Nutzung & API)
 
 ## Bedienung & WLAN-Einrichtung
 
@@ -216,9 +207,40 @@ Wenn du gerade keine physische Sensorbox zur Hand hast, kannst du Messwerte übe
 
 ---
 
-## Setup (nur zum Nachbauen der Sensorbox)
+<br>
 
-> Alles ab diesem Abschnitt richtet sich an Personen, die die Sensorbox selbst aufbauen, flashen oder weiterentwickeln möchten. Für die reine Nutzung der API sind diese Informationen nicht notwendig.
+> [!IMPORTANT]
+> **🛑 Ende des Anwender-Teils – ab hier nur für Entwickler:innen & Nachbau**
+>
+> Wenn du die Sensorbox lediglich bedienst und Messwerte über die API abfragst, bist du hier fertig!  
+> Der folgende Bereich ist für Personen gedacht, die die Box selbst nachbauen, flashen oder weiterentwickeln möchten.
+
+<br>
+
+---
+
+# Teil 2: Für Entwickler:innen (Nachbau & Technik)
+
+<details>
+<summary><strong>📂 Technische Dokumentation & Nachbau-Anleitung aufklappen (Setup, Pinbelegung, ESP32-Code, Systemarchitektur, PCB & Gehäuse)</strong></summary>
+
+<br>
+
+**Inhalt von Teil 2:**
+1. [Setup & Infrastruktur](#setup-nur-zum-nachbauen-der-sensorbox)
+2. [Komponentenplan, Schaltplan & Pinbelegung](#komponentenplan-schaltplan--pinbelegung)
+3. [Microcontroller-Software (`mc/`)](#microcontroller-software-mc)
+4. [Captive Portal & LittleFS](#captive-portal--umgang-mit-littlefs-website-hochladen)
+5. [Kalibration & Grundeinstellungen (Preferences)](#kalibration--grundeinstellungen-preferences)
+6. [Erstinbetriebnahme](#schritt-für-schritt-erstinbetriebnahme)
+7. [Datenkommunikation – Vom Sensor zur API](#datenkommunikation--vom-sensor-zur-api)
+8. [Projektstruktur](#projektstruktur)
+9. [PCB & Gehäuse](#pcb)
+10. [Known Bugs & Hinweise](#known-bugs--hinweise)
+
+---
+
+## Setup (nur zum Nachbauen der Sensorbox)
 
 ### Was benötige ich an Infrastruktur?
 
@@ -344,35 +366,11 @@ mc/
 
 ### Zusammenspiel der Dateien in `mc/`
 
-```mermaid
-flowchart LR
-    MC["mc.ino<br/>(Zentrale: setup & loop)"]
-
-    subgraph SYS["System-Module"]
-        WLAN["wlan.h<br/>WLAN & Captive Portal"]
-        DISP["display.h<br/>OLED-Display (7 Seiten)"]
-        LFS["data/<br/>HTML / CSS / JS (LittleFS)"]
-    end
-
-    subgraph SENS["Sensor-Module (.h)"]
-        I2C["I2C-Sensoren<br/>co2_temperatur_luftfeuchtigkeit.h<br/>helligkeit.h · lage.h<br/>luftdruck.h · distanz.h"]
-        GPIO["Digital / Analog / 2-Wire<br/>bewegung.h · magnet.h<br/>alkohol.h · gewicht.h"]
-        BUS["I2S / UART<br/>lautstaerke.h · gps.h"]
-    end
-
-    PREF[("ESP32 Preferences<br/>(Flash: wifi, sensorbox, gps)")]
-
-    MC -->|"setupWLAN / maintainWiFi"| WLAN
-    MC -->|"setupDisplay / renderCurrentPage"| DISP
-    WLAN -->|"streamFile via handleFileRead"| LFS
-    WLAN <--> PREF
-    MC <--> PREF
-    MC -->|"setupXxx / getXxx"| I2C
-    MC -->|"setupXxx / getXxx"| GPIO
-    MC -->|"setupXxx / getXxx"| BUS
-    BUS <-->|"dboffset / GPS-Fallback"| PREF
-    GPIO <-->|"waage_cal"| PREF
-```
+* **`mc.ino` (Zentrale):** Bindet alle `.h`-Dateien per `#include` ein, startet beim Booten Display, WLAN und sämtliche Sensoren (`setup()`) und steuert im `loop()` das Messintervall sowie den Versand des fertigen JSON-Pakets per HTTP POST an `api/set.php`.
+* **Sensor-Header (`alkohol.h`, `bewegung.h`, …):** Jede Datei kapselt die Logik eines Sensors mit einer `setupXxx()`- und einer `getXxx()`-Funktion. `mc.ino` ruft diese nacheinander auf und trägt die Rückgabewerte in das gemeinsame JSON-Objekt ein.
+* **`wlan.h` & `data/` (LittleFS):** `wlan.h` kümmert sich um WLAN-Verbindung, Reconnect und das Captive Portal. Im Hotspot-Modus liefert es über `handleFileRead()` (in `mc.ino`) die Web-Dateien aus `mc/data/` aus und speichert neue WLAN-Daten oder Einstellungen persistent.
+* **`display.h`:** Zeigt Statusmeldungen an und greift auf die aktuellsten Messwerte (`latestData`) sowie Einstellungen aus `mc.ino` zu, um über den Display-Taster die 7 Seiten durchzuschalten.
+* **Persistenter Speicher (`Preferences`):** `mc.ino`, `wlan.h`, `gewicht.h`, `lautstaerke.h` und `gps.h` teilen sich den Flash-Speicher des ESP32-C6 für dauerhafte Werte (WLAN-Credentials, Box-ID, Messintervall, Kalibrierfaktoren und letzte bekannte GPS-Position).
 
 ### Beispiel einer `.h`-Datei
 
@@ -491,34 +489,7 @@ Sketches in [mc/calibration/lautstaerke/](mc/calibration/lautstaerke)
 
 ### Systemarchitektur
 
-```mermaid
-flowchart TB
-    subgraph SERVER["SERVER (sensorbox.fiessling.ch)"]
-        direction LR
-        SET["api/set.php<br/>empfängt JSON per POST"]
-        DB[("MariaDB<br/>Tabelle: sensordata")]
-        GET["api/get.php<br/>liefert JSON per GET"]
-        SET -->|"SQL INSERT"| DB
-        DB -->|"SQL SELECT<br/>(neuester Wert)"| GET
-    end
-
-    subgraph CLIENT["CLIENT (Hardware & Browser)"]
-        direction LR
-        MC["mc/mc.ino<br/>(ESP32-C6 Sensorbox)"]
-        subgraph WEB["Deine Web-Applikation"]
-            direction TB
-            JS["script.js<br/>(dein Code: fetch)"]
-            HTML["index.html<br/>(Anzeige im Browser)"]
-            JS <-->|"DOM-Update & Events"| HTML
-        end
-    end
-
-    MC -->|"HTTP POST<br/>JSON-Paket (alle 15 s)"| SET
-    GET <-->|"HTTP GET<br/>JSON-Antwort"| JS
-
-    style SERVER stroke-dasharray: 6 4
-    style CLIENT stroke-dasharray: 6 4
-```
+![Systemarchitektur](gitimg/systemarchitektur.svg)
 
 ### Ablauf Schritt für Schritt
 
@@ -619,3 +590,5 @@ Das Gehäuse schützt und verbirgt nicht nur die Elektronik, sondern ermöglicht
 * **HX711-Waage beim Start:** Die Waage tariert sich beim Einschalten automatisch auf Null – während des Startvorgangs **nichts auf die Waage legen**.
 * **GPS in Innenräumen:** Die quadratische Keramikantenne muss mit dem Punkt nach oben zeigen. In Gebäuden ist oft kein Satellitenempfang möglich; die Box sendet dann die zuletzt gespeicherte Position aus dem Flash.
 * **Box-ID-Limit:** [api/set.php](api/set.php) erlaubt aktuell Box-IDs von `1` bis `15`. Bei mehr Geräten muss die Prüfung dort angepasst werden.
+
+</details>

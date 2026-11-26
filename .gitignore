@@ -25,4 +25,4 @@ TestResults.xml
 /code/mc/build
 config.php
 code/mc/build/*
-*.gdoc
+initial_prompt.gdoc
