@@ -4,9 +4,9 @@
 
 Die **Sensorbox** erfasst mit über einem Dutzend Sensoren laufend Daten aus ihrer Umgebung und stellt die jeweils aktuellsten Messwerte über eine zentrale [Daten-API](https://sensorbox.fiessling.ch/api/get.php?boxid=1&sensor=temperatur) im JSON-Format bereit.
 
-**Modul:** Interaktive Medien 3 (Studiengang Multimedia Production) an der Fachhochschule Graubünden (FHGR).
-
 ![Sensorbox](gitimg/sensorbox.jpg)
+
+Die Sensorbox entstand im Rahmen von Interaktive Medien (Studiengang Multimedia Production) an der Fachhochschule Graubünden (FHGR).
 
 ### Vorhandene Sensoren
 
@@ -25,6 +25,9 @@ Die Sensorbox misst folgende Umgebungs- und Bewegungsdaten:
 * **Lagesensor** – misst Neigungswinkel in X- und Y-Richtung
 * **Gewichtssensor** – integrierte Waage zum Messen von Gewichten
 * **GPS-Empfänger** – Standort (Breitengrad, Längengrad, Höhe), Satellitenanzahl und GPS-Zeit
+
+
+#### In action
 
 ![Erstiparty](gitimg/Erstiparty.jpg)
 *Integration der Sensorbox in eine datenjournalistische Applikation durch Studierende im 3. Semester während der Erstiparty in Bern im Herbst 2026.*
@@ -62,7 +65,7 @@ Die Sensorbox misst folgende Umgebungs- und Bewegungsdaten:
 2. **Verbinden & Konfigurationsseite öffnen:** Verbinde dich mit Smartphone oder Laptop mit diesem WLAN. Beim Öffnen des Browsers (oder manuell über `http://192.168.4.1`) öffnet sich automatisch die Konfigurationsseite (**Captive Portal**).
 3. **WLAN-Daten eingeben:** Wähle den passenden Reiter:
    * **Heimnetzwerk:** SSID und Passwort eingeben.
-   * **Schulnetzwerk (WPA2-Enterprise / eduroam):** Netzwerkname, Benutzername (z. B. `name@fhgr.ch`) und Passwort eingeben.
+   * **Schulnetzwerk (WPA2-Enterprise / eduroam):** Netzwerkname, Benutzername (z. B. `fiessja@fhgr.ch`) und Passwort eingeben.
    * **Erweitert:** Hier lassen sich bei Bedarf Messintervall, Temperatur-Offset, Kalibrierwerte und Box-ID anpassen (leere Felder bleiben unverändert).
 4. **Speichern & Neustart:** Nach dem Speichern startet die Sensorbox automatisch neu und verbindet sich mit dem hinterlegten WLAN.
 5. **Status prüfen:** Wechselt die Status-LED von **Rot** auf **Grün**, steht die Internetverbindung und die Box sendet ihre Messwerte an die API. Bleibt sie rot, drücke den **Reset-Button** am Gehäuse für ca. 1 Sekunde oder prüfe die Zugangsdaten erneut über den Hotspot-Modus.
@@ -133,13 +136,14 @@ Jede gültige Anfrage liefert ein JSON-Objekt mit dem **aktuellsten gespeicherte
 | `gps_time` | GPS-Zeitstempel (UTC) | NEO-M8N | `string` | `datum-uhrzeit` | `2026-08-22 15:53:34` |
 | `gps_num_satellites` | Anzahl empfangener Satelliten | NEO-M8N | `int` | – | `8` |
 
+### Sensorbox simulieren
 ---
 
-## Code-Beispiele (JavaScript & PHP)
+## Code-Beispiele (JavaScript)
 
 ### Client-seitig im Browser mit JavaScript `fetch()`
 
-Mit `fetch()` fragt der Browser die API direkt ab. Da `api/get.php` den Header `Access-Control-Allow-Origin: *` setzt, funktioniert der Zugriff auch von externen Websites (z. B. von eigenen Hostpoint-Projekten).
+Mit `fetch()` fragt der Browser die Daten-API direkt ab. Da `api/get.php` den Header `Access-Control-Allow-Origin: *` setzt, funktioniert der Zugriff auch von externen Websites (z. B. von eigenen Hostpoint-Projekten).
 
 ```javascript
 const url = "https://sensorbox.fiessling.ch/api/get.php?boxid=1&sensor=temperatur";
@@ -245,6 +249,27 @@ Wenn du gerade keine physische Sensorbox zur Hand hast, kannst du Messwerte übe
 ---
 
 ## Komponentenplan, Schaltplan & Pinbelegung
+
+### Sensoren, deren Werte abgefragt werden
+
+
+
+|---|---|---|---|---|
+| `/temperatur` | SCD41 | float | °C | 22.7 |
+| `/luftfeuchtigkeit` | SCD41 | float | % | 48.3 |
+| `/co2` | SCD41 | int | ppm | 500 |
+| `/bewegung` | SR602 | boolean | bewegung | true |
+| `/lautstaerke` | INMP441 | float | dB | 58.4 |
+| `/magnet` | GPS14-B | boolean | magnet_erkannt | false |
+| `/helligkeit` | BH1750 | float | lx | 423.7 |
+| `/alkohol` | MQ-3 | float | mg/L | 0.12 |
+| `/lage` | ICM-20948 | object<float,float,float> | ° | {x,y,z} |
+| `/gewicht` | HX711 | float | kg | 2.37 |
+| `/rauch` | MQ-2 | int | analog_value | 350 |
+| `/luftdruck` | BMP280 | float | hPa | 1013.25 |
+| `/hoehe` | BMP280 | float | m | 450.2 |
+| `/distanz` | VL53L0X | int | mm | 342 |
+| `/api` | – | – | – | Liste aller Endpunkte |
 
 ### Steckplan & Schaltplan
 
