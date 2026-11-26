@@ -59,6 +59,8 @@ Die Sensorbox misst folgende Umgebungs- und Bewegungsdaten:
 
 ## Bedienung & WLAN-Einrichtung
 
+> **Stromversorgung:** Die Sensorbox wird über **USB-C (5 V, mind. 1 A)** betrieben – z. B. an einem Netzteil oder einer Powerbank. Durch die integrierte Heizung des Alkoholsensors (MQ-3) zieht die Box etwas mehr Strom als ein nackter Mikrocontroller.
+
 ### 1. Sensorbox mit dem WLAN verbinden
 
 1. **Hotspot aktivieren:** Drücke den Taster **„Hotspot“** am Gehäuse (oder starte die Box an einem Ort ohne bekanntes WLAN). Die Sensorbox eröffnet nun ein eigenes, offenes WLAN-Netzwerk namens **`sensorbox<ID>`** (z. B. `sensorbox1` für die Box mit ID 1).
@@ -123,7 +125,7 @@ Jede gültige Anfrage liefert ein JSON-Objekt mit dem **aktuellsten gespeicherte
 | `luftdruck` | Barometrischer Luftdruck | BMP280 | `float` | `hPa` | `1013.25` |
 | `distanz` | Abstand zum nächsten Objekt | VL53L0X | `int` | `mm` | `342` |
 | `bewegung` | Bewegung erkannt (`0` / `1`) | SR602 | `int (0/1 ~ bool)` | – | `1` |
-| `lautstaerke` | Schallpegel | INMP441 | `float` / `int` | `dB` | `58.4` |
+| `lautstaerke` | Schallpegel | INMP441 | `float` | `dB` | `58.4` |
 | `magnet` | Magnetfeld erkannt (`0` / `1`) | GPS14-B (Reed) | `int (0/1 ~ bool)` | – | `0` |
 | `helligkeit` | Beleuchtungsstärke | BH1750 | `float` | `lux` | `423.7` |
 | `alkohol` | Alkoholkonzentration | MQ-3 | `float` | `mg/L` | `0.12` |
@@ -532,7 +534,7 @@ flowchart TB
 |---|---|---|
 | [mc/mc.ino](mc/mc.ino) | Client (ESP32-C6) | Liest Sensoren aus, erstellt das JSON-Paket und sendet es zyklisch per HTTP POST an den Server. |
 | [api/set.php](api/set.php) | Server | Nimmt POST-Requests der Sensorbox (oder des Simulators) entgegen und speichert die Messwerte in MariaDB. |
-| [api/config.php](api/config.php) | Server | Stellt die PDO-Datenbankverbindung zur MariaDB her (wird von `set.php` und `get.php` eingebunden). |
+| [api/config.example.php](api/config.example.php) | Server | Vorlage für `api/config.php` (PDO-Datenbankverbindung zur MariaDB; `config.php` selbst liegt in `.gitignore`). |
 | [api/db.sql](api/db.sql) | Server (Schema) | SQL-Definition (`CREATE TABLE sensordata`) für die Datenbanktabelle. |
 | [api/get.php](api/get.php) | Server | Öffentliche REST-API: liefert den jeweils neuesten Wert eines Sensors für eine `boxid` als JSON inkl. CORS-Header. |
 | [test_sensorbox/fetch_sensordata/js/script.js](test_sensorbox/fetch_sensordata/js/script.js) | Client (Browser) | Beispiel-JavaScript, das die API via `fetch()` abfragt und die Seite dynamisch anpasst. |
@@ -554,7 +556,7 @@ flowchart TB
 apibox/
 ├── README.md                                  # Projektdokumentation (diese Datei)
 ├── api/                                       # Server-seitige REST-API (PHP + SQL)
-│   ├── config.php                             # Datenbankverbindung (PDO)
+│   ├── config.example.php                     # Vorlage für Datenbankverbindung (als `config.php` kopieren)
 │   ├── db.sql                                 # SQL-Schema für Tabelle `sensordata`
 │   ├── set.php                                # Empfängt Sensordaten per HTTP POST
 │   └── get.php                                # Liefert aktuellen Sensorwert per HTTP GET (JSON)

@@ -13,7 +13,7 @@ CREATE TABLE `sensordata` (
     `lage_y` FLOAT NOT NULL, 
     `gewicht` FLOAT NOT NULL, 
     `co2` INT NOT NULL, 
-    `luftdruck` FLOAT(4,1) NOT NULL, 
+    `luftdruck` FLOAT(6,2) NOT NULL, 
     `distanz` INT NOT NULL, 
     `latitude` FLOAT NOT NULL,
     `longitude` FLOAT NOT NULL, 

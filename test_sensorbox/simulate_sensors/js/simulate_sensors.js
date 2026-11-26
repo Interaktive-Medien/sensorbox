@@ -1,13 +1,10 @@
-console.log("simulate_mc.js wurde geladen!");
-
-console.log("simulate_mc.js wurde geladen!");
+console.log("simulate_sensors.js wurde geladen!");
 
 const form = document.querySelector("#sensorForm");
 if (form) {
   console.log("Formular gefunden!");
   form.addEventListener("submit", function (e) {
     e.preventDefault(); // Verhindert das klassische Neuladen der Seite
-    console.log("Formular wurde abgesendet!");
     console.log("Formular wurde abgesendet!");
 
     // Lese Daten aus dem Formular aus
@@ -38,8 +35,7 @@ if (form) {
     responseDiv.style.color = "black";
 
     // fetch API nutzen, um Daten an set.php zu schicken
-    // Wir nehmen an, dass set.php unter ../api/set.php erreichbar ist
-    fetch(`../api/set.php`, {
+    fetch("https://sensorbox.fiessling.ch/api/set.php", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
